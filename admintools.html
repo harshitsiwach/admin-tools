@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Contract Admin Tools - Base Sepolia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .tool-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 2px solid #f0f0f0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tool-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .icon {
+            font-size: 1.2em;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .input-group input, .input-group select, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-copy {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            font-size: 12px;
+            padding: 8px 16px;
+        }
+        
+        .output {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 200px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        
+        .current-time {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .examples-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            margin-top: 30px;
+        }
+        
+        .examples-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+        
+        .function-example {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .function-name {
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .param-list {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .chainlink-feeds {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        
+        .chainlink-feeds h3 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .feeds-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .feed-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .feed-pair {
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-bottom: 5px;
+        }
+        
+        .feed-address {
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            word-break: break-all;
+        }
+        
+        .alert {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a6f);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .tools-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛠️ Smart Contract Admin Tools</h1>
+            <p>Base Sepolia Testnet - Fantasy Leagues Contract Management</p>
+        </div>
+
+        <div class="alert">
+            ⚠️ <strong>Important:</strong> This tool is for Base Sepolia testnet only. All transactions use testnet tokens with no real value.
+        </div>
+
+        <div class="tools-grid">
+            <!-- Current Time Tool -->
+            <div class="tool-card">
+                <h2><span class="icon">⏰</span>Current Epoch Time</h2>
+                <div class="current-time" id="currentEpoch">Loading...</div>
+                <div id="currentDateTime">Loading...</div>
+                <button class="btn btn-copy" onclick="copyToClipboard(document.getElementById('currentEpoch').textContent, event)">Copy Epoch</button>
+            </div>
+
+            <!-- IST to Epoch Converter -->
+            <div class="tool-card">
+                <h2><span class="icon">🔄</span>IST to Epoch Converter</h2>
+                <div class="input-group">
+                    <label>Date (YYYY-MM-DD):</label>
+                    <input type="date" id="istDate">
+                </div>
+                <div class="input-group">
+                    <label>Time (HH:MM):</label>
+                    <input type="time" id="istTime">
+                </div>
+                <button class="btn" onclick="convertISTToEpoch()">Convert to Epoch</button>
+                <div class="output" id="epochOutput"></div>
+            </div>
+
+            <!-- String/Bytes32 Converter -->
+            <div class="tool-card">
+                <h2><span class="icon">📝</span>String ↔ Bytes32 Converter</h2>
+                <div class="input-group">
+                    <label>Input String:</label>
+                    <input type="text" id="stringInput" placeholder="e.g., messi">
+                </div>
+                <button class="btn" onclick="stringToBytes32()">String → Bytes32</button>
+                <div class="input-group">
+                    <label>Input Bytes32:</label>
+                    <input type="text" id="bytes32Input" placeholder="0x6d65737369000000...">
+                </div>
+                <button class="btn" onclick="bytes32ToString()">Bytes32 → String</button>
+                <div class="output" id="converterOutput"></div>
+            </div>
+
+            <!-- Token Amount Converter -->
+            <div class="tool-card">
+                <h2><span class="icon">💰</span>Token Amount Converter</h2>
+                <div class="input-group">
+                    <label>Token Amount (human readable):</label>
+                    <input type="text" id="tokenAmount" placeholder="e.g., 10" inputmode="decimal">
+                </div>
+                <div class="input-group">
+                    <label>Decimals:</label>
+                    <select id="tokenDecimals">
+                        <option value="18" selected>18 (ETH, most ERC20)</option>
+                        <option value="6">6 (USDC, USDT)</option>
+                        <option value="8">8 (WBTC)</option>
+                        <option value="0">0 (No decimals)</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="convertTokenAmount()">Convert to Wei</button>
+                <div class="output" id="tokenOutput"></div>
+            </div>
+
+            <!-- Array Builder -->
+            <div class="tool-card">
+                <h2><span class="icon">📋</span>Array Builder</h2>
+                <div class="input-group">
+                    <label>Array Type:</label>
+                    <select id="arrayType">
+                        <option value="uint256">uint256[] (numbers)</option>
+                        <option value="string">string[] (text)</option>
+                        <option value="bytes32">bytes32[] (player IDs)</option>
+                        <option value="address">address[] (wallet addresses)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Items (one per line):</label>
+                    <textarea id="arrayItems" rows="5" placeholder="Enter items, one per line"></textarea>
+                </div>
+                <button class="btn" onclick="buildArray()">Build Array</button>
+                <div class="output" id="arrayOutput"></div>
+            </div>
+
+            <!-- Address Validator -->
+            <div class="tool-card">
+                <h2><span class="icon">✅</span>Address Validator</h2>
+                <div class="input-group">
+                    <label>Ethereum Address:</label>
+                    <input type="text" id="addressInput" placeholder="0x...">
+                </div>
+                <button class="btn" onclick="validateAddress()">Validate Address</button>
+                <div class="output" id="addressOutput"></div>
+            </div>
+        </div>
+
+        <!-- Chainlink Price Feeds -->
+        <div class="chainlink-feeds">
+            <h3>🔗 Base Sepolia Chainlink Price Feeds</h3>
+            <div class="feeds-grid">
+                <div class="feed-item">
+                    <div class="feed-pair">ETH/USD</div>
+                    <div class="feed-address">0x4aDC67696bA383F43DD60A9e78F2C97Fbbfc7cb1</div>
+                    <button class="btn btn-copy" onclick="copyToClipboard('0x4aDC67696bA383F43DD60A9e78F2C97Fbbfc7cb1', event)">Copy</button>
+                </div>
+                <div class="feed-item">
+                    <div class="feed-pair">BTC/USD</div>
+                    <div class="feed-address">0x0FB99723Aee6f420beAD13e6bFb79C7E6F034298</div>
+                    <button class="btn btn-copy" onclick="copyToClipboard('0x0FB99723Aee6f420beAD13e6bFb79C7E6F034298', event)">Copy</button>
+                </div>
+                <div class="feed-item">
+                    <div class="feed-pair">USDC/USD</div>
+                    <div class="feed-address">0xd30e2101a97dcbAeBCBC04F14C3f624E67A35165</div>
+                    <button class="btn btn-copy" onclick="copyToClipboard('0xd30e2101a97dcbAeBCBC04F14C3f624E67A35165', event)">Copy</button>
+                </div>
+                <div class="feed-item">
+                    <div class="feed-pair">LINK/USD</div>
+                    <div class="feed-address">0xb113F5A928BCfF189C998ab20d753a47F9dE5A61</div>
+                    <button class="btn btn-copy" onclick="copyToClipboard('0xb113F5A928BCfF189C998ab20d753a47F9dE5A61', event)">Copy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Function Examples -->
+        <div class="examples-section">
+            <h2>📋 Function Input Examples</h2>
+            
+            <div class="function-example">
+                <div class="function-name">🔧 ADMIN: createContest</div>
+                <div class="param-list">
+name: "Weekend Football Challenge"
+sport: 1  // 0=Crypto, 1=Football, 2=Esports, 3=Basketball
+entryFee: "10000000000000000000"  // 10 tokens (10 * 10^18 wei)
+startTime: 1754201403  // Use epoch converter above
+duration: 172800  // 48 hours in seconds
+maxParticipants: 1000
+adminFeePercent: 500  // 5% (in basis points, 100 = 1%)
+prizeDistribution: [5000, 3000, 2000]  // 50%, 30%, 20% for 1st, 2nd, 3rd
+                </div>
+                <button class="btn btn-copy" onclick="copyToClipboard(`name: \"Weekend Football Challenge\"\nsport: 1\nentryFee: \"10000000000000000000\"\nstartTime: ${Math.floor(Date.now()/1000) + 86400}\nduration: 172800\nmaxParticipants: 1000\nadminFeePercent: 500\nprizeDistribution: [5000, 3000, 2000]`, event)">Copy Parameters</button>
+            </div>
+
+            <div class="function-example">
+                <div class="function-name">🔧 ADMIN: addPlayersBulk</div>
+                <div class="param-list">
+playerIds: [
+  "0x6d65737369000000000000000000000000000000000000000000000000000000",  // "messi"
+  "0x726f6e616c646f00000000000000000000000000000000000000000000000000",  // "ronaldo"
+  "0x6e65796d61720000000000000000000000000000000000000000000000000000"   // "neymar"
+]
+names: ["Lionel Messi", "Cristiano Ronaldo", "Neymar Jr"]
+sport: 1  // Football
+priceFeeds: [
+  "0x0000000000000000000000000000000000000000",  // Zero address for non-crypto
+  "0x0000000000000000000000000000000000000000",
+  "0x0000000000000000000000000000000000000000"
+]
+                </div>
+                <button class="btn btn-copy" onclick="copyToClipboard('playerIds: [\"0x6d65737369000000000000000000000000000000000000000000000000000000\", \"0x726f6e616c646f00000000000000000000000000000000000000000000000000\", \"0x6e65796d61720000000000000000000000000000000000000000000000000000\"]\nnames: [\"Lionel Messi\", \"Cristiano Ronaldo\", \"Neymar Jr\"]\nsport: 1\npriceFeeds: [\"0x0000000000000000000000000000000000000000\", \"0x0000000000000000000000000000000000000000\", \"0x0000000000000000000000000000000000000000\"]', event)">Copy Parameters</button>
+            </div>
+
+            <div class="function-example">
+                <div class="function-name">👤 USER: submitTeam</div>
+                <div class="param-list">
+contestId: 1
+playerIds: [
+  "0x6d65737369000000000000000000000000000000000000000000000000000000",  // "messi"
+  "0x726f6e616c646f00000000000000000000000000000000000000000000000000",  // "ronaldo"
+  "0x6e65796d61720000000000000000000000000000000000000000000000000000",  // "neymar"
+  "0x6d62617070650000000000000000000000000000000000000000000000000000",  // "mbappe"
+  "0x6861616c616e6400000000000000000000000000000000000000000000000000"   // "haaland"
+]
+captain: "0x6d65737369000000000000000000000000000000000000000000000000000000"     // "messi"
+viceCaptain: "0x726f6e616c646f00000000000000000000000000000000000000000000000000"  // "ronaldo"
+                </div>
+                <button class="btn btn-copy" onclick="copyToClipboard('contestId: 1\nplayerIds: [\"0x6d65737369000000000000000000000000000000000000000000000000000000\", \"0x726f6e616c646f00000000000000000000000000000000000000000000000000\", \"0x6e65796d61720000000000000000000000000000000000000000000000000000\", \"0x6d62617070650000000000000000000000000000000000000000000000000000\", \"0x6861616c616e6400000000000000000000000000000000000000000000000000\"]\ncaptain: \"0x6d65737369000000000000000000000000000000000000000000000000000000\"\nviceCaptain: \"0x726f6e616c646f00000000000000000000000000000000000000000000000000\"', event)">Copy Parameters</button>
+            </div>
+
+            <div class="function-example">
+                <div class="function-name">🔮 ORACLE: finishContest</div>
+                <div class="param-list">
+contestId: 1
+teamIds: [1, 2, 3, 4, 5]  // Top 5 team IDs in ranking order
+scores: [950, 920, 890, 860, 830]  // Corresponding scores
+                </div>
+                <button class="btn btn-copy" onclick="copyToClipboard('contestId: 1\nteamIds: [1, 2, 3, 4, 5]\nscores: [950, 920, 890, 860, 830]', event)">Copy Parameters</button>
+            </div>
+
+            <div class="function-example">
+                <div class="function-name">📊 Common Player Names → Bytes32</div>
+                <div class="param-list">
+"messi"    → 0x6d65737369000000000000000000000000000000000000000000000000000000
+"ronaldo"  → 0x726f6e616c646f00000000000000000000000000000000000000000000000000
+"neymar"   → 0x6e65796d61720000000000000000000000000000000000000000000000000000
+"mbappe"   → 0x6d62617070650000000000000000000000000000000000000000000000000000
+"haaland"  → 0x6861616c616e6400000000000000000000000000000000000000000000000000
+"benzema"  → 0x62656e7a656d6100000000000000000000000000000000000000000000000000
+"salah"    → 0x73616c6168000000000000000000000000000000000000000000000000000000
+"modric"   → 0x6d6f64726963000000000000000000000000000000000000000000000000000000
+                </div>
+                <button class="btn btn-copy" onclick="copyCommonPlayers(event)">Copy All Players</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update current time every second
+        function updateCurrentTime() {
+            const now = Date.now();
+            const epochTime = Math.floor(now / 1000);
+            const dateTime = new Date(now);
+            
+            document.getElementById('currentEpoch').textContent = epochTime;
+            document.getElementById('currentDateTime').textContent = dateTime.toLocaleString('en-US', {
+                timeZone: 'Asia/Kolkata',
+                dateStyle: 'full',
+                timeStyle: 'long'
+            }) + ' (IST)';
+        }
+
+        // Convert IST to Epoch
+        function convertISTToEpoch() {
+            const date = document.getElementById('istDate').value;
+            const time = document.getElementById('istTime').value;
+            
+            if (!date || !time) {
+                document.getElementById('epochOutput').textContent = 'Please enter both date and time';
+                return;
+            }
+            
+            // Create date in IST timezone
+            const istDateTime = new Date(`${date}T${time}:00+05:30`);
+            const epochTime = Math.floor(istDateTime.getTime() / 1000);
+            
+            // Get UTC date string
+            const utcDate = new Date(epochTime * 1000).toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+            
+            document.getElementById('epochOutput').textContent = 
+                `Epoch Time: ${epochTime}\n` +
+                `UTC: ${utcDate}\n` +
+                `IST: ${istDateTime.toLocaleString('en-IN', {timeZone: 'Asia/Kolkata'})}`;
+        }
+
+        // String to Bytes32 converter
+        function stringToBytes32() {
+            const input = document.getElementById('stringInput').value;
+            if (!input) {
+                document.getElementById('converterOutput').textContent = 'Please enter a string';
+                return;
+            }
+            
+            if (input.length > 32) {
+                document.getElementById('converterOutput').textContent = 'Warning: Strings longer than 32 characters will be truncated';
+                return;
+            }
+            
+            // Convert string to hex and pad to 64 characters (32 bytes)
+            const hex = Array.from(input)
+                .map(c => c.charCodeAt(0).toString(16).padStart(2, '0'))
+                .join('');
+            const bytes32 = '0x' + hex.padEnd(64, '0');
+            
+            document.getElementById('converterOutput').textContent = 
+                `Input: "${input}"\nBytes32: ${bytes32}`;
+        }
+
+        // Bytes32 to String converter
+        function bytes32ToString() {
+            const input = document.getElementById('bytes32Input').value;
+            if (!input) {
+                document.getElementById('converterOutput').textContent = 'Please enter a bytes32 value';
+                return;
+            }
+            
+            try {
+                // Remove 0x prefix and trailing zeros
+                const hex = input.replace('0x', '').replace(/00+$/, '');
+                
+                // Convert hex to string
+                let result = '';
+                for (let i = 0; i < hex.length; i += 2) {
+                    const byte = hex.substr(i, 2);
+                    if (byte !== '00') {
+                        result += String.fromCharCode(parseInt(byte, 16));
+                    }
+                }
+                
+                document.getElementById('converterOutput').textContent = 
+                    `Bytes32: ${input}\nString: "${result}"`;
+            } catch (error) {
+                document.getElementById('converterOutput').textContent = 'Invalid bytes32 format: ' + error.message;
+            }
+        }
+
+        // Token amount converter - handles large numbers
+        function convertTokenAmount() {
+            const amountStr = document.getElementById('tokenAmount').value.trim();
+            const decimals = parseInt(document.getElementById('tokenDecimals').value);
+            
+            if (!amountStr) {
+                document.getElementById('tokenOutput').textContent = 'Please enter an amount';
+                return;
+            }
+            
+            // Validate input
+            if (!/^-?\d*\.?\d*$/.test(amountStr)) {
+                document.getElementById('tokenOutput').textContent = 'Invalid number format';
+                return;
+            }
+            
+            try {
+                // Split into integer and fractional parts
+                let [integerPart, fractionalPart = ''] = amountStr.split('.');
+                
+                // Pad fractional part with zeros to the required decimals
+                fractionalPart = fractionalPart.padEnd(decimals, '0').substring(0, decimals);
+                
+                // Combine integer and fractional parts
+                const weiAmount = BigInt(integerPart + fractionalPart.padEnd(decimals, '0'));
+                
+                document.getElementById('tokenOutput').textContent = 
+                    `Human Readable: ${amountStr}\n` +
+                    `Wei (${decimals} decimals): ${weiAmount.toString()}\n` +
+                    `Scientific Notation: ${amountStr}e${decimals}`;
+            } catch (error) {
+                document.getElementById('tokenOutput').textContent = 'Conversion error: ' + error.message;
+            }
+        }
+
+        // Array builder
+        function buildArray() {
+            const type = document.getElementById('arrayType').value;
+            const items = document.getElementById('arrayItems').value.split('\n').filter(item => item.trim());
+            
+            if (items.length === 0) {
+                document.getElementById('arrayOutput').textContent = 'Please enter array items';
+                return;
+            }
+            
+            let formattedItems;
+            
+            switch (type) {
+                case 'uint256':
+                    formattedItems = items.map(item => item.trim());
+                    break;
+                case 'string':
+                    formattedItems = items.map(item => `"${item.trim()}"`);
+                    break;
+                case 'bytes32':
+                    formattedItems = items.map(item => {
+                        if (item.startsWith('0x')) return item.trim();
+                        // Convert string to bytes32
+                        const hex = Array.from(item.trim())
+                            .map(c => c.charCodeAt(0).toString(16).padStart(2, '0'))
+                            .join('');
+                        return '0x' + hex.padEnd(64, '0');
+                    });
+                    break;
+                case 'address':
+                    formattedItems = items.map(item => `"${item.trim()}"`);
+                    break;
+            }
+            
+            document.getElementById('arrayOutput').textContent = 
+                `Array Type: ${type}[]\n` +
+                `Items: ${items.length}\n\n` +
+                `[${formattedItems.join(',\n  ')}]`;
+        }
+
+        // Address validator
+        function validateAddress() {
+            const address = document.getElementById('addressInput').value.trim();
+            
+            if (!address) {
+                document.getElementById('addressOutput').textContent = 'Please enter an address';
+                return;
+            }
+            
+            const isValid = /^0x[a-fA-F0-9]{40}$/.test(address);
+            
+            document.getElementById('addressOutput').textContent = 
+                `Address: ${address}\n` +
+                `Valid Format: ${isValid ? '✅' : '❌'}\n` +
+                `Length: ${address.length} characters`;
+        }
+
+        // Copy to clipboard with visual feedback
+        function copyToClipboard(text, event) {
+            if (!text) {
+                alert('Nothing to copy!');
+                return;
+            }
+            
+            navigator.clipboard.writeText(text).then(() => {
+                if (event && event.target) {
+                    const originalText = event.target.textContent;
+                    event.target.textContent = 'Copied!';
+                    event.target.style.background = 'linear-gradient(45deg, #28a745, #20c997)';
+                    
+                    setTimeout(() => {
+                        event.target.textContent = originalText;
+                        event.target.style.background = '';
+                    }, 1000);
+                } else {
+                    alert('Copied to clipboard!');
+                }
+            }).catch(err => {
+                console.error('Failed to copy: ', err);
+                alert('Failed to copy to clipboard');
+            });
+        }
+
+        // Copy common players
+        function copyCommonPlayers(event) {
+            const players = `messi: 0x6d65737369000000000000000000000000000000000000000000000000000000
+ronaldo: 0x726f6e616c646f00000000000000000000000000000000000000000000000000
+neymar: 0x6e65796d61720000000000000000000000000000000000000000000000000000
+mbappe: 0x6d62617070650000000000000000000000000000000000000000000000000000
+haaland: 0x6861616c616e6400000000000000000000000000000000000000000000000000
+benzema: 0x62656e7a656d6100000000000000000000000000000000000000000000000000
+salah: 0x73616c6168000000000000000000000000000000000000000000000000000000
+modric: 0x6d6f64726963000000000000000000000000000000000000000000000000000000`;
+            copyToClipboard(players, event);
+        }
+
+        // Initialize
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+
+        // Set default date/time to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('istDate').value = tomorrow.toISOString().split('T')[0];
+        document.getElementById('istTime').value = '12:00';
+    </script>
+</body>
+</html>
